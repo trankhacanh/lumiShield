@@ -28,13 +28,13 @@ class LocaleSelector extends StatelessWidget {
             key: const Key('localeSelector_en_dropdownMenuItem'),
           ),
         ),
-     /*    DropdownMenuItem(
+        DropdownMenuItem(
           value: const Locale('vi', 'VN'),
           child: Text(
             l10n.viOptionText,
             key: const Key('localeSelector_vi_dropdownMenuItem'),
           ),
-        ), */
+        ),
       ],
     );
   }

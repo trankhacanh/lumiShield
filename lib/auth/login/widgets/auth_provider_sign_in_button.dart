@@ -1,12 +1,10 @@
-// ignore_for_file: document_ignores, avoid_types_on_closure_parameters
+// ignore_for_file: avoid_types_on_closure_parameters
 
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_luminous_clone/auth/login/login.dart';
 import 'package:flutter_luminous_clone/l10n/l10n.dart';
-
-import 'package:shared/shared.dart';
 
 class AuthProviderSignInButton extends StatelessWidget {
   const AuthProviderSignInButton({
@@ -16,7 +14,6 @@ class AuthProviderSignInButton extends StatelessWidget {
   });
 
   final AuthProvider provider;
-
   final VoidCallback onPressed;
 
   @override
@@ -27,47 +24,69 @@ class AuthProviderSignInButton extends StatelessWidget {
         AuthProvider.github => cubit.state.status.isGithubAuthInProgress,
       },
     );
+
     final effectiveIcon = switch (provider) {
       AuthProvider.github => Assets.icons.github.svg(),
       AuthProvider.google => Assets.icons.google.svg(),
     };
-    final icon = SizedBox.square(
-      dimension: 24,
-      child: effectiveIcon,
-    );
+
+    final minWidth = context.screenWidth > 600
+        ? context.screenWidth * .6
+        : context.screenWidth;
+
     return Container(
-      constraints: BoxConstraints(
-        minWidth: switch (context.screenWidth) {
-          > 600 => context.screenWidth * .6,
-          _ => context.screenWidth,
-        },
-      ),
+      constraints: BoxConstraints(minWidth: minWidth),
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Tappable(
-        throttle: true,
-        throttleDuration: 650.ms,
-        color: context.theme.focusColor,
-        borderRadius: 4,
-        onTap: isInProgress ? null : onPressed,
-        child: isInProgress
-            ? Center(child: AppCircularProgress(context.adaptiveColor))
-            : Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Flexible(child: icon),
-                    Flexible(
-                      child: Text(
+      height: 50,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.08),
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: isInProgress ? null : onPressed,
+          splashColor: Colors.white.withValues(alpha: 0.05),
+          highlightColor: Colors.white.withValues(alpha: 0.03),
+          child: isInProgress
+              ? Center(
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: context.adaptiveColor,
+                    ),
+                  ),
+                )
+              : Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox.square(dimension: 22, child: effectiveIcon),
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(
                         context.l10n.signInWithText(provider.value),
-                        style: context.labelLarge?.copyWith(
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w400,
+                          letterSpacing: 0.2,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    ),
-                  ]///.spacerBetween(width: AppSpacing.sm),
+                    ],
+                  ),
                 ),
-              ),
+        ),
       ),
     );
   }
@@ -79,6 +98,5 @@ enum AuthProvider {
   ;
 
   const AuthProvider(this.value);
-
   final String value;
 }

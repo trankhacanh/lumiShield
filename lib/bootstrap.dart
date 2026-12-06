@@ -5,6 +5,8 @@ import 'dart:developer';
 
 import 'package:app_ui/app_ui.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_notifications_client/firebase_notifications_client.dart';
+import 'package:firebase_remote_config_repository/firebase_remote_config_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_luminous_clone/app/app.dart';
@@ -12,10 +14,17 @@ import 'package:flutter_luminous_clone/l10n/slang/translations.g.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:persistent_storage/persistent_storage.dart';
 import 'package:powersync_repository/powersync_repository.dart';
 import 'package:shared/shared.dart';
 
-typedef AppBuilder = FutureOr<Widget> Function(PowerSyncRepository);
+typedef AppBuilder =
+    FutureOr<Widget> Function(
+      PowerSyncRepository,
+      FirebaseMessaging,
+      FirebaseRemoteConfigRepository,
+      SharedPreferences,
+    );
 
 class AppBlocObserver extends BlocObserver {
   const AppBlocObserver();
@@ -64,11 +73,28 @@ Future<void> bootstrap(
       final powerSyncRepository = PowerSyncRepository(env: appFlavor.getEnv);
       await powerSyncRepository.initialize();
 
+      final firebaseMessaging = FirebaseMessaging.instance;
+
+      final sharedPreferences = await SharedPreferences.getInstance();
+      final firebaseRemoteConfig = FirebaseRemoteConfig.instance;
+      final firebaseRemoteConfigRepository = FirebaseRemoteConfigRepository(
+        firebaseRemoteConfig: firebaseRemoteConfig,
+      );
+
       SystemUiOverlayTheme.setPortraitOrientation();
 
       FlutterNativeSplash.remove();
 
-      runApp(TranslationProvider(child: await builder(powerSyncRepository)));
+      runApp(
+        TranslationProvider(
+          child: await builder(
+            powerSyncRepository,
+            firebaseMessaging,
+            firebaseRemoteConfigRepository,
+            sharedPreferences,
+          ),
+        ),
+      );
     },
     (error, stack) {
       logE(error.toString(), stackTrace: stack);

@@ -3,16 +3,28 @@
 import 'dart:async';
 
 import 'package:animations/animations.dart';
-import 'package:app_ui/app_ui.dart';
+//import 'package:app_ui/app_ui.dart';
+import 'package:firebase_remote_config_repository/firebase_remote_config_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_luminous_clone/app/app.dart';
+import 'package:flutter_luminous_clone/app/view/app_init_utilities.dart';
 import 'package:flutter_luminous_clone/auth/auth.dart';
+import 'package:flutter_luminous_clone/chats/chat/chat.dart';
 import 'package:flutter_luminous_clone/feed/feed.dart';
+import 'package:flutter_luminous_clone/feed/post/widgets/widgets.dart';
 import 'package:flutter_luminous_clone/home/view/home_page.dart';
+import 'package:flutter_luminous_clone/reels/reels.dart';
+import 'package:flutter_luminous_clone/search/search.dart';
+import 'package:flutter_luminous_clone/stories/stories.dart';
+import 'package:flutter_luminous_clone/timeline/timeline.dart';
 import 'package:flutter_luminous_clone/user_profile/user_profile.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lumi_blocks/lumi_blocks.dart' hide FeedPage, ReelsPage;
 import 'package:posts_repository/posts_repository.dart';
+import 'package:shared/shared.dart';
+import 'package:stories_editor/stories_editor.dart';
+import 'package:stories_repository/stories_repository.dart';
 import 'package:user_repository/user_repository.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -32,16 +44,104 @@ GoRouter router(AppBloc appBloc) {
         parentNavigatorKey: _rootNavigatorKey,
         pageBuilder: (context, state) {
           final userId = state.pathParameters['user_id']!;
+          final props = state.extra as UserProfileProps?;
 
           return CustomTransitionPage(
             key: state.pageKey,
-            child: UserProfilePage(userId: userId),
+            child: BlocProvider(
+              create: (context) => CreateStoriesBloc(
+                storiesRepository: context.read<StoriesRepository>(),
+                firebaseRemoteConfigRepository: context
+                    .read<FirebaseRemoteConfigRepository>(),
+              ),
+              child: UserProfilePage(
+                userId: userId,
+                props: props ?? const UserProfileProps.build(),
+              ),
+            ),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {
                   return SharedAxisTransition(
                     animation: animation,
                     secondaryAnimation: secondaryAnimation,
                     transitionType: SharedAxisTransitionType.horizontal,
+                    child: child,
+                  );
+                },
+          );
+        },
+      ),
+      GoRoute(
+        path: '/chats/:chat_id',
+        name: 'chat',
+        parentNavigatorKey: _rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final chatId = state.pathParameters['chat_id']!;
+          final props = state.extra! as ChatProps;
+
+          return CustomTransitionPage(
+            key: state.pageKey,
+            child: ChatPage(chatId: chatId, chat: props.chat),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return SharedAxisTransition(
+                    animation: animation,
+                    secondaryAnimation: secondaryAnimation,
+                    transitionType: SharedAxisTransitionType.horizontal,
+                    child: child,
+                  );
+                },
+          );
+        },
+      ),
+      GoRoute(
+        path: '/posts/:id',
+        name: 'post',
+        parentNavigatorKey: _rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final id = state.pathParameters['id'];
+
+          return CustomTransitionPage(
+            key: state.pageKey,
+            child: PostPreviewPage(id: id ?? ''),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return SharedAxisTransition(
+                    animation: animation,
+                    secondaryAnimation: secondaryAnimation,
+                    transitionType: SharedAxisTransitionType.vertical,
+                    child: child,
+                  );
+                },
+          );
+        },
+      ),
+      GoRoute(
+        path: '/posts/:post_id/edit',
+        name: 'post_edit',
+        parentNavigatorKey: _rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final post = state.extra! as PostBlock;
+
+          return NoTransitionPage(child: PostEditPage(post: post));
+        },
+      ),
+      GoRoute(
+        path: '/stories/:user_id',
+        name: 'stories',
+        parentNavigatorKey: _rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final props = state.extra! as StoriesProps;
+
+          return CustomTransitionPage(
+            key: state.pageKey,
+            child: StoriesPage(props: props),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return SharedAxisTransition(
+                    animation: animation,
+                    secondaryAnimation: secondaryAnimation,
+                    transitionType: SharedAxisTransitionType.scaled,
                     child: child,
                   );
                 },
@@ -60,13 +160,14 @@ GoRouter router(AppBloc appBloc) {
                 path: '/feed',
                 pageBuilder: (context, state) {
                   return CustomTransitionPage(
+                    key: state.pageKey,
                     child: const FeedPage(),
                     transitionsBuilder:
                         (context, animation, secondaryAnimation, child) {
                           return SharedAxisTransition(
                             animation: animation,
                             secondaryAnimation: secondaryAnimation,
-                            transitionType: SharedAxisTransitionType.vertical,
+                            transitionType: SharedAxisTransitionType.horizontal,
                             child: child,
                           );
                         },
@@ -81,16 +182,8 @@ GoRouter router(AppBloc appBloc) {
                 path: '/timeline',
                 pageBuilder: (context, state) {
                   return CustomTransitionPage(
-                    child: AppScaffold(
-                      body: Center(
-                        child: Text(
-                          'Timeline',
-                          style: context.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
+                    key: state.pageKey,
+                    child: const TimelinePage(),
                     transitionsBuilder:
                         (context, animation, secondaryAnimation, child) {
                           return FadeTransition(
@@ -102,6 +195,21 @@ GoRouter router(AppBloc appBloc) {
                         },
                   );
                 },
+                routes: [
+                  GoRoute(
+                    name: 'search',
+                    path: 'search',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    pageBuilder: (context, state) {
+                      final withResult = state.extra as bool?;
+
+                      return NoTransitionPage(
+                        key: state.pageKey,
+                        child: SearchPage(withResult: withResult),
+                      );
+                    },
+                  ),
+                ],
               ),
             ],
           ),
@@ -119,16 +227,7 @@ GoRouter router(AppBloc appBloc) {
                 path: '/reels',
                 pageBuilder: (context, state) {
                   return CustomTransitionPage(
-                    child: AppScaffold(
-                      body: Center(
-                        child: Text(
-                          'Reels',
-                          style: context.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
+                    child: const ReelsPage(),
                     transitionsBuilder:
                         (context, animation, secondaryAnimation, child) {
                           return SharedAxisTransition(
@@ -172,9 +271,11 @@ GoRouter router(AppBloc appBloc) {
                     name: 'create_post',
                     parentNavigatorKey: _rootNavigatorKey,
                     pageBuilder: (context, state) {
+                      final pickVideo = state.extra as bool? ?? false;
+
                       return CustomTransitionPage(
                         key: state.pageKey,
-                        child: const UserProfileCreatePost(),
+                        child: UserProfileCreatePost(pickVideo: pickVideo),
                         transitionsBuilder:
                             (
                               context,
@@ -188,9 +289,9 @@ GoRouter router(AppBloc appBloc) {
                                 transitionType:
                                     SharedAxisTransitionType.horizontal,
                                 child: child,
-                              ); // SharedAxisTransition
+                              );
                             },
-                      ); // CustomTransitionPage
+                      );
                     },
                     routes: [
                       GoRoute(
@@ -271,6 +372,33 @@ GoRouter router(AppBloc appBloc) {
                     ],
                   ),
                   GoRoute(
+                    path: 'create_stories',
+                    name: 'create_stories',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    pageBuilder: (context, state) {
+                      final onDone = state.extra as dynamic Function(String)?;
+
+                      return CustomTransitionPage(
+                        key: state.pageKey,
+                        child: StoriesEditor(
+                          onDone: onDone,
+                          storiesEditorLocalizationDelegate:
+                              storiesEditorLocalizationDelegate(context),
+                          galleryThumbnailQuality: 900,
+                        ),
+                        transitionsBuilder:
+                            (context, animation, secondaryAnimation, child) {
+                              return SharedAxisTransition(
+                                animation: animation,
+                                secondaryAnimation: secondaryAnimation,
+                                transitionType: SharedAxisTransitionType.scaled,
+                                child: child,
+                              );
+                            },
+                      );
+                    },
+                  ),
+                  GoRoute(
                     path: 'statistics',
                     name: 'user_statistics',
                     parentNavigatorKey: _rootNavigatorKey,
@@ -297,6 +425,41 @@ GoRouter router(AppBloc appBloc) {
                                   const UserProfileFollowersCountSubscriptionRequested(),
                                 ),
                           child: UserProfileStatistics(tabIndex: tabIndex),
+                        ),
+                        transitionsBuilder:
+                            (context, animation, secondaryAnimation, child) {
+                              return SharedAxisTransition(
+                                animation: animation,
+                                secondaryAnimation: secondaryAnimation,
+                                transitionType:
+                                    SharedAxisTransitionType.horizontal,
+                                child: child,
+                              );
+                            },
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: 'posts',
+                    name: 'user_posts',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    pageBuilder: (context, state) {
+                      final userId = state.uri.queryParameters['user_id']!;
+                      final index = (state.uri.queryParameters['index']!).parse
+                          .toInt();
+
+                      return CustomTransitionPage(
+                        key: state.pageKey,
+                        child: BlocProvider(
+                          create: (context) => UserProfileBloc(
+                            userId: userId,
+                            userRepository: context.read<UserRepository>(),
+                            postsRepository: context.read<PostsRepository>(),
+                          ),
+                          child: UserProfilePosts(
+                            userId: userId,
+                            index: index,
+                          ),
                         ),
                         transitionsBuilder:
                             (context, animation, secondaryAnimation, child) {

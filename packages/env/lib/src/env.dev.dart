@@ -19,7 +19,7 @@ abstract class EnvDev {
   @EnviedField(varName: 'POWERSYNC_URL', obfuscate: true)
   static String powersyncUrl = _EnvDev.powersyncUrl;
 
-   /// iOS client id key secret.
+  /// iOS client id key secret.
   @EnviedField(varName: 'IOS_CLIENT_ID', obfuscate: true)
   static String iOSClientId = _EnvDev.iOSClientId;
 
@@ -27,4 +27,16 @@ abstract class EnvDev {
   @EnviedField(varName: 'WEB_CLIENT_ID', obfuscate: true)
   static String webClientId = _EnvDev.webClientId;
 
+  /// Firebase cloud messaging server key secret.
+  @EnviedField(varName: 'FCM_SERVER_KEY', obfuscate: true)
+  static String fcmServerKey = _EnvDev.fcmServerKey;
+
+
+  /// Gemini API key secret.
+  @EnviedField(varName: 'GEMINI_API_KEY', obfuscate: true)
+  static String geminiApiKey = _EnvDev.geminiApiKey;
+
+  /// Vision API key secret.
+  @EnviedField(varName: 'VISION_API_KEY', obfuscate: true)
+  static String visionApiKey = _EnvDev.visionApiKey;
 }

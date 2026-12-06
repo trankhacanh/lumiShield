@@ -9,6 +9,8 @@ environment:
 dependencies:
   database_client:
     path: ../database_client
+  lumi_blocks:
+    path: ../lumi_blocks
   shared:
     path: ../shared
   user_repository:

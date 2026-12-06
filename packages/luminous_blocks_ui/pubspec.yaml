@@ -21,14 +21,17 @@ dependencies:
   inview_notifier_list: ^4.0.1
   lumi_blocks:
     path: ../lumi_blocks
+  marquee: ^2.3.0
   octo_image: ^2.1.0
   powersync_repository:
     path: ../powersync_repository
+  scrollable_positioned_list: ^0.3.8
   shared:
     path: ../shared
   shimmer: ^3.0.0
   smooth_video_progress: ^0.0.4
   sprung: ^3.0.1
+  url_launcher: ^6.3.2
   user_repository:
     path: ../user_repository
   video_player: ^2.11.1

@@ -26,14 +26,16 @@ abstract class LumiBlock {
     switch (type) {
       case PostLargeBlock.identifier:
         return PostLargeBlock.fromJson(json);
-     /*  case PostSmallBlock.identifier:
-        return PostSmallBlock.fromJson(json);
       case PostSponsoredBlock.identifier:
         return PostSponsoredBlock.fromJson(json);
+      // case PostSmallBlock.identifier:
+      //   return PostSmallBlock.fromJson(json);
+      case PostReelBlock.identifier:
+        return PostReelBlock.fromJson(json);
       case DividerHorizontalBlock.identifier:
         return DividerHorizontalBlock.fromJson(json);
       case SectionHeaderBlock.identifier:
-        return SectionHeaderBlock.fromJson(json); */
+        return SectionHeaderBlock.fromJson(json);
     }
     return UnknownBlock();
   }

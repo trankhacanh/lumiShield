@@ -163,6 +163,7 @@
     "languageText",
     "ruOptionText",
     "enOptionText",
+    "viOptionText",
     "secondsAgo",
     "minutesAgo",
     "hoursAgo",
@@ -172,5 +173,24 @@
     "yearsAgo",
     "networkError",
     "networkErrorButton"
+  ],
+
+  "vi": [
+    "fullNameEditDescription",
+    "usernameEditDescription",
+    "profileInfoEditConfirmationText",
+    "profileInfoChangePeriodText",
+    "furtherText",
+    "notFoundingCameraText",
+    "holdButtonText",
+    "noMediaFound",
+    "acceptAllPermissionsText",
+    "noLastMessagesText",
+    "forgotPasswordEmailConfirmationText",
+    "verificationTokenSentText",
+    "otpText",
+    "changePasswordText",
+    "postUnavailableText",
+    "postUnavailableDescriptionText"
   ]
 }

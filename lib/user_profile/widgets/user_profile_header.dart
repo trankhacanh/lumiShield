@@ -1,34 +1,47 @@
-// ignore_for_file: avoid_types_on_closure_parameters
+// ignore_for_file: undefined_hidden_name, unnecessary_underscores, discarded_futures, avoid_types_on_closure_parameters
 
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_luminous_clone/app/app.dart';
 import 'package:flutter_luminous_clone/l10n/l10n.dart';
+import 'package:flutter_luminous_clone/stories/stories.dart';
 import 'package:flutter_luminous_clone/user_profile/user_profile.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lumi_blocks/lumi_blocks.dart';
 import 'package:luminous_blocks_ui/luminous_blocks_ui.dart';
-import 'package:shared/shared.dart';
+import 'package:shared/shared.dart' hide Switch;
+import 'package:user_repository/user_repository.dart';
 
 class UserProfileHeader extends StatelessWidget {
-  const UserProfileHeader({required this.userId, super.key});
+  const UserProfileHeader({
+    required this.userId,
+    this.sponsoredPost,
+    super.key,
+  });
 
   final String userId;
+  final PostSponsoredBlock? sponsoredPost;
 
-  void _pushToUserStatisticsInfo(
-    BuildContext context, {
-    required int tabIndex,
-  }) => context.pushNamed(
-    'user_statistics',
-    extra: tabIndex,
-    queryParameters: {'user_id': userId},
-  );
+  void _pushToUserStatistics(BuildContext context, {required int tabIndex}) =>
+      context.pushNamed(
+        'user_statistics',
+        extra: tabIndex,
+        queryParameters: {'user_id': userId},
+      );
 
   @override
   Widget build(BuildContext context) {
-    final isOwner = context.select(
-      (UserProfileBloc bloc) => bloc.state.isOwner,
+    final isOwner = context.select((UserProfileBloc b) => b.isOwner);
+    final user$ = context.select((UserProfileBloc b) => b.state.user);
+    final user = sponsoredPost == null
+        ? user$
+        : user$.isAnonymous
+        ? sponsoredPost!.author.toUser
+        : user$;
+    final canCreateStories = context.select(
+      (CreateStoriesBloc bloc) => bloc.state.isAvailable,
     );
-    final user = context.select((UserProfileBloc bloc) => bloc.state.user);
 
     return SliverPadding(
       padding: const EdgeInsets.symmetric(
@@ -40,27 +53,66 @@ class UserProfileHeader extends StatelessWidget {
           children: [
             Row(
               children: [
-                UserProfileAvatar(
+                UserStoriesAvatar(
+                  author: user,
                   onLongPress: (avatarUrl) => avatarUrl == null
                       ? null
                       : context.showImagePreview(avatarUrl),
-                  onTap: (imageUrl) async {
+                  onAvatarTap: (imageUrl) {
                     if (imageUrl == null) return;
-                    if (!isOwner) await context.showImagePreview(imageUrl);
-                    if (isOwner) {}
+                    if (!isOwner) context.showImagePreview(imageUrl);
+                    if (isOwner) {
+                      if (!canCreateStories) return;
+                      context.pushNamed(
+                        'create_stories',
+                        extra: (String path) {
+                          context.read<CreateStoriesBloc>().add(
+                            CreateStoriesStoryCreateRequested(
+                              author: user,
+                              contentType: StoryContentType.image,
+                              filePath: path,
+                              onError: (_, __) {
+                                toggleLoadingIndeterminate(enable: false);
+                                openSnackbar(
+                                  SnackbarMessage.error(
+                                    title: context.l10n.somethingWentWrongText,
+                                    description:
+                                        context.l10n.failedToCreateStoryText,
+                                  ),
+                                );
+                              },
+                              onLoading: toggleLoadingIndeterminate,
+                              onStoryCreated: () {
+                                toggleLoadingIndeterminate(enable: false);
+                                openSnackbar(
+                                  SnackbarMessage.success(
+                                    title: context
+                                        .l10n
+                                        .successfullyCreatedStoryText,
+                                  ),
+                                  clearIfQueue: true,
+                                );
+                              },
+                            ),
+                          );
+                          context.pop();
+                        },
+                      );
+                    }
                   },
+                  isLarge: true,
                   animationEffect: TappableAnimationEffect.scale,
+                  showWhenSeen: true,
                 ),
                 const Gap.h(AppSpacing.md),
                 Expanded(
                   child: UserProfileStatisticsCounts(
                     onStatisticTap: (tabIndex) =>
-                        _pushToUserStatisticsInfo(context, tabIndex: tabIndex),
+                        _pushToUserStatistics(context, tabIndex: tabIndex),
                   ),
                 ),
               ],
             ),
-
             const Gap.v(AppSpacing.md),
             Align(
               alignment: Alignment.centerLeft,
@@ -139,7 +191,7 @@ class UserProfileStatisticsCounts extends StatelessWidget {
             onTap: () => onStatisticTap.call(1),
           ),
         ),
-      ], //.spacerBetween(width: AppSpacing.sm),
+      ].spacerBetween(width: AppSpacing.sm),
     );
   }
 }

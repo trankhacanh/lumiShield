@@ -31,7 +31,7 @@ final class FeedReelsRefreshRequested extends FeedEvent {
   const FeedReelsRefreshRequested();
 }
 
-/* final class FeedUpdateRequested extends FeedEvent {
+final class FeedUpdateRequested extends FeedEvent {
   const FeedUpdateRequested({required this.update});
 
   final PageUpdate update;
@@ -39,7 +39,7 @@ final class FeedReelsRefreshRequested extends FeedEvent {
   @override
   List<Object?> get props => [update];
 }
- */
+
 final class FeedPostCreateRequested extends FeedEvent {
   const FeedPostCreateRequested({
     required this.postId,

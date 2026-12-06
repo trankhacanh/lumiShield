@@ -1,11 +1,10 @@
-// ignore_for_file: document_ignores, avoid_types_on_closure_parameters
+// ignore_for_file: deprecated_member_use, document_ignores, avoid_types_on_closure_parameters
 
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_luminous_clone/auth/auth.dart';
 import 'package:flutter_luminous_clone/l10n/l10n.dart';
-
 import 'package:shared/shared.dart';
 
 class FullNameFormField extends StatefulWidget {
@@ -18,6 +17,7 @@ class FullNameFormField extends StatefulWidget {
 class _FullNameFormFieldState extends State<FullNameFormField> {
   late Debouncer _debouncer;
   late FocusNode _focusNode;
+  bool _isFocused = false;
 
   @override
   void initState() {
@@ -27,6 +27,7 @@ class _FullNameFormFieldState extends State<FullNameFormField> {
   }
 
   void _focusNodeListener() {
+    setState(() => _isFocused = _focusNode.hasFocus);
     if (!_focusNode.hasFocus) {
       context.read<SignUpCubit>().onFullNameUnfocused();
     }
@@ -34,7 +35,6 @@ class _FullNameFormFieldState extends State<FullNameFormField> {
 
   @override
   void dispose() {
-
     _focusNode
       ..removeListener(_focusNodeListener)
       ..dispose();
@@ -50,18 +50,63 @@ class _FullNameFormFieldState extends State<FullNameFormField> {
     final fullNameError = context.select(
       (SignUpCubit cubit) => cubit.state.fullName.errorMessage,
     );
-    return AppTextField(
-      filled: true,
-      errorText: fullNameError,
-      focusNode: _focusNode,
-      enabled: !isLoading,
-      hintText: context.l10n.nameText,
-      textInputAction: TextInputAction.next,
-      textCapitalization: TextCapitalization.words,
-      autofillHints: const [AutofillHints.givenName],
-      onChanged: (value) => _debouncer.run(() {
-        context.read<SignUpCubit>().onFullNameChanged(value);
-      }),
+    return _StyledField(
+      isFocused: _isFocused,
+      hasError: fullNameError != null,
+      child: AppTextField(
+        filled: false,
+        errorText: fullNameError,
+        focusNode: _focusNode,
+        enabled: !isLoading,
+        hintText: context.l10n.nameText,
+        textInputAction: TextInputAction.next,
+        textCapitalization: TextCapitalization.words,
+        autofillHints: const [AutofillHints.givenName],
+        onChanged: (value) => _debouncer.run(() {
+          context.read<SignUpCubit>().onFullNameChanged(value);
+        }),
+      ),
+    );
+  }
+}
+
+class _StyledField extends StatelessWidget {
+  const _StyledField({
+    required this.child,
+    required this.isFocused,
+    required this.hasError,
+  });
+  final Widget child;
+  final bool isFocused;
+  final bool hasError;
+
+  @override
+  Widget build(BuildContext context) {
+    final borderColor = hasError
+        ? Colors.redAccent.withOpacity(0.7)
+        : isFocused
+        ? const Color(0xFFA882FF).withOpacity(0.55)
+        : Colors.white.withOpacity(0.08);
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      decoration: BoxDecoration(
+        color: isFocused
+            ? Colors.white.withOpacity(0.07)
+            : Colors.white.withOpacity(0.04),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: borderColor),
+        boxShadow: isFocused
+            ? [
+                BoxShadow(
+                  color: const Color(0xFF7050B8).withOpacity(0.15),
+                  blurRadius: 16,
+                  spreadRadius: 1,
+                ),
+              ]
+            : [],
+      ),
+      child: child,
     );
   }
 }

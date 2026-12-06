@@ -1,9 +1,19 @@
+import 'package:ai_moderation/ai_moderation.dart';
 import 'package:app_ui/app_ui.dart';
+import 'package:chats_repository/chats_repository.dart';
+import 'package:env/env.dart';
+import 'package:firebase_remote_config_repository/firebase_remote_config_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_luminous_clone/app/app.dart';
+import 'package:flutter_luminous_clone/feed/bloc/feed_bloc.dart';
 import 'package:flutter_luminous_clone/selector/selector.dart';
+import 'package:flutter_luminous_clone/user_profile/user_profile.dart';
+import 'package:notifications_repository/notifications_repository.dart';
 import 'package:posts_repository/posts_repository.dart';
+import 'package:search_repository/search_repository.dart';
+import 'package:shared/shared.dart';
+import 'package:stories_repository/stories_repository.dart';
 import 'package:user_repository/user_repository.dart';
 
 /// Key to access the [AppSnackbarState] from the [BuildContext].
@@ -18,21 +28,41 @@ class App extends StatelessWidget {
     required this.user,
     required this.userRepository,
     required this.postsRepository,
+    required this.chatsRepository,
+    required this.storiesRepository,
+    required this.searchRepository,
+    required this.notificationsRepository,
+    required this.firebaseRemoteConfigRepository,
     super.key,
   });
 
   final User user;
   final UserRepository userRepository;
   final PostsRepository postsRepository;
+  final ChatsRepository chatsRepository;
+  final StoriesRepository storiesRepository;
+  final SearchRepository searchRepository;
+  final NotificationsRepository notificationsRepository;
+  final FirebaseRemoteConfigRepository firebaseRemoteConfigRepository;
 
   @override
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
       providers: [
-        RepositoryProvider.value(
-          value: userRepository,
-        ),
+        RepositoryProvider.value(value: userRepository),
         RepositoryProvider.value(value: postsRepository),
+        RepositoryProvider.value(value: chatsRepository),
+        RepositoryProvider.value(value: storiesRepository),
+        RepositoryProvider.value(value: searchRepository),
+        RepositoryProvider.value(value: notificationsRepository),
+        RepositoryProvider.value(value: firebaseRemoteConfigRepository),
+        RepositoryProvider<ModerationService>(
+          create: (_) => ModerationService(
+            geminiApiKey: getIt<AppFlavor>().getEnv(Env.geminiApiKey),
+            visionApiKey: getIt<AppFlavor>().getEnv(Env.visionApiKey),
+            logger: logD,
+          ),
+        ),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -40,13 +70,28 @@ class App extends StatelessWidget {
             create: (context) => AppBloc(
               user: user,
               userRepository: userRepository,
+              notificationsRepository: notificationsRepository,
+            ),
+          ),
+          BlocProvider(create: (_) => LocaleBloc()),
+          BlocProvider(create: (_) => ThemeModeBloc()),
+          BlocProvider(
+            create: (context) => FeedBloc(
+              postsRepository: context.read<PostsRepository>(),
+              firebaseRemoteConfigRepository: context
+                  .read<FirebaseRemoteConfigRepository>(),
             ),
           ),
           BlocProvider(
-            create: (context) => LocaleBloc(),
-          ),
-          BlocProvider(
-            create: (context) => ThemeModeBloc(),
+            create: (context) =>
+                UserProfileBloc(
+                    userId: user.id,
+                    userRepository: userRepository,
+                    postsRepository: context.read<PostsRepository>(),
+                  )
+                  ..add(const UserProfileSubscriptionRequested())
+                  ..add(const UserProfileFollowingsCountSubscriptionRequested())
+                  ..add(const UserProfileFollowersCountSubscriptionRequested()),
           ),
         ],
         child: const AppView(),
@@ -76,3 +121,14 @@ void toggleLoadingIndeterminate({bool enable = true, bool autoHide = false}) =>
 
 /// Closes all snack bars.
 void closeSnackbars() => snackbarKey.currentState?.closeAll();
+
+void showCurrentlyUnavailableFeature({bool clearIfQueue = true}) =>
+    openSnackbar(
+      const SnackbarMessage.error(
+        title: 'Feature is not available!',
+        description:
+            'We are trying our best to implement it as fast as possible.',
+        icon: Icons.error_outline,
+      ),
+      clearIfQueue: clearIfQueue,
+    );

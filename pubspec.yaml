@@ -8,49 +8,90 @@ environment:
   flutter: ^3.41.0
 
 dependencies:
+  ai_moderation:
+    path: packages/ai_moderation
   animations: ^2.1.2
   app_ui:
     path: packages/app_ui
+  async: ^2.13.1
   bloc: ^9.2.0
+  bloc_concurrency: ^0.3.0
+  blurhash_dart: ^1.1.0
+  chats_repository:
+    path: packages/chats_repository
+  collection: ^1.19.1
+  dart_jsonwebtoken: ^3.4.1
   database_client:
     path: packages/database_client
   env:
     path: packages/env
   equatable: ^2.0.8
+  fast_immutable_collections: ^11.2.0
   firebase_auth: ^6.3.0
   firebase_core: ^4.6.0
+  firebase_notifications_client:
+    path: packages/notifications_client/firebase_notifications_client
+  firebase_remote_config_repository:
+    path: packages/firebase_remote_config_repository
   flutter:
     sdk: flutter
+  flutter_animate: ^4.5.2
   flutter_bloc: ^9.1.1
   flutter_localizations:
     sdk: flutter
+  flutter_markdown_plus: ^1.0.7
   flutter_native_splash: ^2.4.1
+  flutter_staggered_grid_view: ^0.7.0
   form_fields:
     path: packages/form_fields
   get_it: ^9.2.1
-  go_router: ^17.1.0
+  go_router: ^13.2.4
   google_sign_in: ^6.3.0
+  googleapis_auth: ^2.3.1
   hydrated_bloc: ^11.0.0
+  image: ^4.1.3
   intl: ^0.20.2
+  inview_notifier_list: ^4.0.1
+  jiffy: ^6.4.4
+  json_annotation: ^4.11.0
+  lottie: ^3.3.3
   lumi_blocks:
     path: packages/lumi_blocks
   luminous_blocks_ui:
     path: packages/luminous_blocks_ui
+  notifications_repository:
+    path: packages/notifications_repository
+  ogp_data_extract: ^0.2.2
+  palette_generator: ^0.3.3+3
+  path: ^1.9.1
   path_provider: ^2.1.5
+  persistent_storage:
+    path: packages/storage/persistent_storage
   posts_repository:
     path: packages/posts_repository
   powersync_repository:
     path: packages/powersync_repository
+  scrollable_positioned_list: ^0.3.8
+  search_repository:
+    path: packages/search_repository
   shared:
     path: packages/shared
+  shimmer: ^3.0.0
   slang: ^4.14.0
   slang_flutter: ^4.14.0
   sliver_tools: ^0.2.12
+  sprung: ^3.0.1
+  stories_editor:
+    path: packages/stories_editor
+  stories_repository:
+    path: packages/stories_repository
+  story_view: ^0.16.6
   supabase_authentication_client:
     path: packages/authentication_client/supabase_authentication_client
   timeago: ^3.7.1
   token_storage:
     path: packages/authentication_client/token_storage
+  url_launcher: ^6.3.2
   user_repository:
     path: packages/user_repository
 
@@ -61,12 +102,17 @@ dev_dependencies:
   build_runner: ^2.14.1
   flutter_test:
     sdk: flutter
+  json_serializable: ^6.13.2
   mocktail: ^1.0.4
   very_good_analysis: ^10.2.0
 
 flutter:
   generate: true
   uses-material-design: true
+  assets:
+    - assets/service_account.json
 
 flutter_native_splash:
   color: "#ffffff"
+
+

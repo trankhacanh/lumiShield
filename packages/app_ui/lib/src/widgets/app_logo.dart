@@ -28,10 +28,10 @@ class AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Assets.images.instagramTextLogo.svg(
+    return Assets.images.lumiTextLogo.svg(
       fit: fit,
-      width: width ?? 50,
-      height: height ?? 50,
+      width: width ?? 150,
+      height: height ?? 150,
       colorFilter: ColorFilter.mode(
         color ?? context.adaptiveColor,
         BlendMode.srcIn,

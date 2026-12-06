@@ -2,6 +2,8 @@
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter_luminous_clone/feed/bloc/feed_bloc.dart';
+import 'package:lumi_blocks/lumi_blocks.dart';
 import 'package:posts_repository/posts_repository.dart';
 import 'package:user_repository/user_repository.dart';
 
@@ -31,6 +33,7 @@ class UserProfileBloc extends Bloc<UserProfileEvent, UserProfileState> {
       _onUserProfileFollowersCountSubscriptionRequested,
       //transformer: throttleDroppable(),
     );
+    on<UserProfileFetchFollowersRequested>(_onFollowersFetch);
     on<UserProfileFetchFollowingsRequested>(_onFollowingsFetch);
     on<UserProfileFollowersSubscriptionRequested>(
       _onFollowersSubscriptionRequested,
@@ -47,7 +50,18 @@ class UserProfileBloc extends Bloc<UserProfileEvent, UserProfileState> {
   final UserRepository _userRepository;
   final PostsRepository _postsRepository;
 
-  bool get _isOwner => _userId == _userRepository.currentUserId;
+  bool get isOwner => _userId == _userRepository.currentUserId;
+
+  Stream<List<PostBlock>> userPosts({bool small = true}) {
+    if (small) {
+      return _postsRepository
+          .postsOf(userId: _userId)
+          .map((posts) => posts.map((e) => e.toPostSmallBlock).toList());
+    }
+    return _postsRepository
+        .postsOf(userId: _userId)
+        .map((posts) => posts.map((e) => e.toPostLargeBlock).toList());
+  }
 
   Stream<bool> followingStatus({String? followerId}) =>
       _userRepository.followingStatus(userId: _userId).asBroadcastStream();
@@ -57,12 +71,10 @@ class UserProfileBloc extends Bloc<UserProfileEvent, UserProfileState> {
     Emitter<UserProfileState> emit,
   ) async {
     await emit.forEach(
-      _isOwner
-          ? _userRepository.user
-          : _userRepository.profile(userId: _userId),
+      isOwner ? _userRepository.user : _userRepository.profile(userId: _userId),
       onData: (user) => state.copyWith(
         user: user,
-        isOwner: _isOwner,
+        isOwner: isOwner,
       ),
     );
   }
@@ -162,4 +174,15 @@ class UserProfileBloc extends Bloc<UserProfileEvent, UserProfileState> {
     }
   }
 
+  Future<void> _onFollowersFetch(
+    UserProfileFetchFollowersRequested event,
+    Emitter<UserProfileState> emit,
+  ) async {
+    try {
+      final followers = await _userRepository.getFollowers(userId: _userId);
+      emit(state.copyWith(followers: followers));
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
+    }
+  }
 }

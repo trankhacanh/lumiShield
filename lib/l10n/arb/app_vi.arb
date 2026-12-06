@@ -1,0 +1,196 @@
+{
+  "@@locale": "vi",
+  "feedAppBarTitle": "Bảng tin",
+  "homeNavBarItemLabel": "Trang chủ",
+  "searchNavBarItemLabel": "Tìm kiếm",
+  "createMediaNavBarItemLabel": "Tạo nội dung",
+  "reelsNavBarItemLabel": "Reels",
+  "profileNavBarItemLabel": "Hồ sơ",
+
+  "likesText": "Lượt thích",
+  "likesCountText": "{count, plural, =1{{count} lượt thích} other{{count} lượt thích}}",
+  "likedByText": "Được thích bởi {userName} và {count, plural, =1{{count} người khác} other{{count} người khác}}",
+  "likeText": "Thích",
+  "unlikeText": "Bỏ thích",
+  "likesCountTextShort": "{count}",
+
+  "originalAudioText": "Âm thanh gốc",
+  "discardEditsText": "Hủy chỉnh sửa",
+  "discardText": "Hủy",
+  "doneText": "Xong",
+  "draftEmpty": "Bản nháp trống",
+  "errorText": "Lỗi",
+  "uploadText": "Tải lên",
+  "loseAllEditsText": "Nếu quay lại bây giờ, bạn sẽ mất tất cả chỉnh sửa.",
+  "saveDraft": "Lưu bản nháp",
+  "successfullySavedText": "Đã lưu thành công",
+  "tapToTypeText": "Nhấn để nhập...",
+  "noPostsText": "Chưa có bài viết!",
+  "noPostFoundText": "Không tìm thấy bài viết!",
+  "addCommentText": "Thêm bình luận",
+  "noChatsText": "Chưa có cuộc trò chuyện!",
+  "startChatText": "Bắt đầu trò chuyện",
+
+  "deleteCommentText": "Xóa bình luận",
+  "commentDeleteConfirmationText": "Bạn có chắc muốn xóa bình luận này?",
+  "deleteMessageText": "Xóa tin nhắn",
+  "messageDeleteConfirmationText": "Bạn có chắc muốn xóa tin nhắn này?",
+  "deleteChatText": "Xóa cuộc trò chuyện",
+  "chatDeleteConfirmationText": "Bạn có chắc muốn xóa cuộc trò chuyện này?",
+
+  "deleteReelText": "Xóa Reel",
+  "reelDeleteConfirmationText": "Bạn có chắc muốn xóa Reel này?",
+  "deleteStoryText": "Xóa tin",
+  "storyDeleteConfirmationText": "Bạn có chắc muốn xóa tin này?",
+
+  "commentText": "Bình luận",
+  "commentsText": "Bình luận",
+  "noCommentsText": "Chưa có bình luận",
+  "seeAllComments": "Xem tất cả {count} bình luận",
+  "replyToText": "Trả lời {username}",
+
+  "yourStoryLabel": "Tin của bạn",
+
+  "postsText": "Bài viết",
+  "followUser": "Theo dõi",
+  "followingUser": "Đang theo dõi",
+  "followersText": "Người theo dõi",
+  "followingsText": "Đang theo dõi",
+
+  "followersCountText": "{count, plural, =1{{count} người theo dõi} other{{count} người theo dõi}}",
+  "followingsCountText": "{count, plural, other{{count} đang theo dõi}}",
+
+  "postsCount": "{count, plural, =1{Bài viết} other{Bài viết}}",
+
+  "profilePostsAppBarTitle": "Bài viết",
+
+  "followersCount": "{count, plural, =1{Người theo dõi} other{Người theo dõi}}",
+  "followingsCount": "{count, plural, =1{Đang theo dõi} other{Đang theo dõi}}",
+
+  "optionsText": "Tùy chọn",
+  "viewProfileText": "Xem hồ sơ",
+  "editProfileText": "Chỉnh sửa hồ sơ",
+  "editingText": "Đang chỉnh sửa",
+  "editPostText": "Chỉnh sửa bài viết",
+  "shareProfileText": "Chia sẻ hồ sơ",
+  "sharePostText": "Chia sẻ",
+  "sharePostCaptionHintText": "Thêm tin nhắn...",
+  "sendText": "Gửi",
+  "sendSeparatelyText": "Gửi riêng",
+  "addStoryText": "Mới",
+
+  "sponsoredPostText": "Được tài trợ",
+  "visitSponsoredInstagramProfile": "Xem hồ sơ Instagram",
+  "visitSponsoredPostAuthorProfileText": "Xem hồ sơ Instagram",
+  "learnMoreAboutUserPromoText": "Tìm hiểu thêm",
+  "visitUserPromoWebsiteText": "Truy cập website",
+
+  "cancelFollowingText": "Bỏ theo dõi",
+
+  "haveSeenAllRecentPosts": "Bạn đã xem hết",
+  "haveSeenAllRecentPostsInPast3Days": "Bạn đã xem tất cả bài viết mới trong 3 ngày qua.",
+
+  "suggestedForYouText": "Gợi ý cho bạn",
+  "andText": "và",
+  "othersText": "{count, plural, =0{} =1{{count} người khác} other{{count} người khác}}",
+
+  "newPostText": "Bài viết mới",
+  "newAvatarImageText": "Ảnh đại diện mới",
+  "writeCaptionText": "Viết chú thích...",
+  "logOutText": "Đăng xuất",
+  "logOutConfirmationText": "Bạn có chắc muốn đăng xuất?",
+  "notShowAgainText": "Không hiển thị lại",
+
+  "blockPostAuthorText": "Chặn tác giả bài viết",
+  "blockAuthorText": "Chặn tác giả",
+  "blockAuthorConfirmationText": "Bạn có chắc muốn chặn tác giả này?",
+  "blockText": "Chặn",
+
+  "refreshText": "Làm mới",
+  "noReelsFoundText": "Chưa có Reel nào",
+  "publishText": "Đăng",
+  "searchText": "Tìm kiếm",
+  "addMessageText": "Thêm tin nhắn",
+  "messageText": "Tin nhắn",
+
+  "editPictureText": "Chỉnh sửa ảnh",
+  "requiredFieldText": "Trường này là bắt buộc",
+  "passwordLengthErrorText": "Mật khẩu phải có ít nhất {count} ký tự",
+
+  "changeText": "Thay đổi",
+  "changePhotoText": "Đổi ảnh",
+
+  "forgotPasswordText": "Quên mật khẩu?",
+  "recoveryPasswordText": "Khôi phục mật khẩu",
+  "orText": "Hoặc",
+  "signInWithText": "Đăng nhập với {provider}",
+
+  "goBackConfirmationText": "Bạn có chắc muốn quay lại?",
+  "goBackText": "Quay lại",
+
+  "somethingWentWrongText": "Đã xảy ra lỗi!",
+  "failedToCreateStoryText": "Tạo tin thất bại",
+  "successfullyCreatedStoryText": "Tạo tin thành công!",
+
+  "createText": "Tạo",
+  "reelText": "Reel",
+  "postText": "Bài viết",
+  "storyText": "Tin",
+  "removeText": "Xóa",
+  "removeFollowerText": "Xóa người theo dõi",
+  "removeFollowerConfirmationText": "Bạn có chắc muốn xóa người theo dõi?",
+  "deletePostText": "Xóa bài viết",
+  "deletePostConfirmationText": "Bạn có chắc muốn xóa bài viết này?",
+
+  "cancelText": "Hủy",
+  "captionText": "Chú thích",
+
+  "noCameraFoundText": "Không tìm thấy camera!",
+  "videoText": "VIDEO",
+  "photoText": "ẢNH",
+  "galleryText": "THƯ VIỆN",
+
+  "clearImagesText": "Xóa ảnh đã chọn",
+  "deletingText": "XÓA",
+
+  "onlineText": "trực tuyến",
+  "moreText": "Thêm",
+
+  "noAccountText": "Chưa có tài khoản?",
+  "alreadyHaveAccountText": "Đã có tài khoản?",
+
+  "nameText": "Tên",
+  "usernameText": "Tên người dùng",
+  "emailText": "Email",
+  "passwordText": "Mật khẩu",
+  "newPasswordText": "Mật khẩu mới",
+  "loginText": "Đăng nhập",
+  "signUpText": "Đăng ký",
+
+  "bioText": "Tiểu sử",
+
+  "editText": "Chỉnh sửa",
+  "editedText": "đã chỉnh sửa",
+  "deleteText": "Xóa",
+  "replyText": "Trả lời",
+
+  "themeText": "Giao diện",
+  "systemOption": "Hệ thống",
+  "lightModeOption": "Sáng",
+  "darkModeOption": "Tối",
+
+  "languageText": "Ngôn ngữ",
+  "ruOptionText": "Tiếng Nga",
+  "enOptionText": "Tiếng Anh",
+"viOptionText": "Tiếng Việt",
+  "secondsAgo": "{seconds} giây trước",
+  "minutesAgo": "{minutes} phút trước",
+  "hoursAgo": "{hours} giờ trước",
+  "daysAgo": "{days} ngày trước",
+  "weeksAgo": "{weeks} tuần trước",
+  "monthsAgo": "{months} tháng trước",
+  "yearsAgo": "{years} năm trước",
+
+  "networkError": "Đã xảy ra lỗi mạng.\nKiểm tra kết nối và thử lại.",
+  "networkErrorButton": "Thử lại"
+}

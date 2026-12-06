@@ -1,14 +1,12 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_luminous_clone/auth/cubit/auth_cubit.dart';
 import 'package:flutter_luminous_clone/l10n/l10n.dart';
 
-/// {@template sign_up_account_button}
-/// Sign up widget that contains sign up button.
-/// {@endtemplate}
 class SignUpNewAccountButton extends StatelessWidget {
-  /// {@macro sign_up_account_button}
   const SignUpNewAccountButton({super.key});
 
   @override
@@ -16,17 +14,27 @@ class SignUpNewAccountButton extends StatelessWidget {
     final cubit = context.read<AuthCubit>();
     return Tappable(
       onTap: () => cubit.changeAuth(showLogin: false),
-      child: Text.rich(
-        overflow: TextOverflow.visible,
-        style: context.bodyMedium,
-        TextSpan(
-          children: [
-            TextSpan(text: '${context.l10n.noAccountText} '),
-            TextSpan(
-              text: '${context.l10n.signUpText}.',
-              style: context.bodyMedium?.copyWith(color: AppColors.blue),
-            ),
-          ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Text.rich(
+          overflow: TextOverflow.visible,
+          style: context.bodyMedium?.copyWith(
+            color: Colors.white.withOpacity(0.45),
+            fontSize: 13,
+          ),
+          TextSpan(
+            children: [
+              TextSpan(text: '${context.l10n.noAccountText} '),
+              TextSpan(
+                text: '${context.l10n.signUpText}.',
+                style: context.bodyMedium?.copyWith(
+                  color: const Color(0xFFA882FF),
+                  fontWeight: FontWeight.w500,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

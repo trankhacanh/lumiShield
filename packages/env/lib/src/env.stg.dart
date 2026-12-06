@@ -26,4 +26,16 @@ abstract class EnvStaging {
   /// Web client id key secret.
   @EnviedField(varName: 'WEB_CLIENT_ID', obfuscate: true)
   static String webClientId = _EnvStaging.webClientId;
+
+  /// Firebase cloud messaging server key secret.
+  @EnviedField(varName: 'FCM_SERVER_KEY', obfuscate: true)
+  static String fcmServerKey = _EnvStaging.fcmServerKey;
+
+  /// Gemini API key secret.
+  @EnviedField(varName: 'GEMINI_API_KEY', obfuscate: true)
+  static String geminiApiKey = _EnvStaging.geminiApiKey;
+
+  /// Vision API key secret.
+  @EnviedField(varName: 'VISION_API_KEY', obfuscate: true)
+  static String visionApiKey = _EnvStaging.visionApiKey;
 }

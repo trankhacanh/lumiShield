@@ -95,6 +95,32 @@ abstract class PostBlock extends LumiBlock with EquatableMixin {
   ];
 }
 
+/// {@template post_block_list_extension}
+/// Extends the functionality of a list of [PostLargeBlock] by providing a
+/// method to add a navigation action to each element in the list.
+///
+/// Usage:
+/// ```dart
+/// List<PostLargeBlock> postList = ...;
+///
+/// List<PostLargeBlock> postListWithAction =
+///   postList.withNavigateToPostAuthorAction;
+/// ```
+/// The `withNavigateToPostAuthorAction` method returns a new list where each
+/// element has the action [NavigateToPostAuthorProfileAction] added to it.
+/// The action is created using the author ID of each element in the original
+/// list.
+/// {@endtemplate}
+extension PostBlockListExtension on List<PostLargeBlock> {
+  /// Provides each element in list of [PostLargeBlock] with action
+  /// [NavigateToPostAuthorProfileAction].
+  List<PostLargeBlock> get withNavigateToPostAuthorAction => map(
+    (e) => e.copyWith(
+      action: NavigateToPostAuthorProfileAction(authorId: e.author.id),
+    ),
+  ).toList();
+}
+
 /// The extension on [PostBlock] that provides information about actions.
 extension PostBlockActions on PostBlock {
   /// Whether the action of this post is navigation.

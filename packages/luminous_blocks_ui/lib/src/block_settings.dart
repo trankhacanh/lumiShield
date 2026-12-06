@@ -1,4 +1,4 @@
-// ignore_for_file: lines_longer_than_80_chars, no_self_assignments, parameter_assignments, document_ignores, public_member_api_docs
+// ignore_for_file: lines_longer_than_80_chars, document_ignores, public_member_api_docs
 
 import 'package:flutter/widgets.dart';
 
@@ -11,18 +11,18 @@ final class BlockSettings {
 
   late PostTextDelegate postTextDelegate;
   late FollowTextDelegate followTextDelegate;
-  late DateTimeTextDelegate dateTimeDelegate;
+  //late DateTimeTextDelegate dateTimeDelegate;
   late CommentTextDelegate commentTextDelegate;
 
   void init({
     required PostTextDelegate postDelegate,
     required FollowTextDelegate followDelegate,
-    required DateTimeTextDelegate dateTimeDelegate,
+    // required DateTimeTextDelegate dateTimeDelegate,
     required CommentTextDelegate commentDelegate,
   }) {
     postTextDelegate = postDelegate;
     followTextDelegate = followDelegate;
-    dateTimeDelegate = dateTimeDelegate;
+    //  dateTimeDelegate = dateTimeDelegate;
     commentTextDelegate = commentDelegate;
   }
 }

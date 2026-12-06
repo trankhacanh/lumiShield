@@ -1,7 +1,8 @@
-// ignore_for_file: document_ignores, avoid_catches_without_on_clauses
+// ignore_for_file: lines_longer_than_80_chars, public_member_api_docs, document_ignores, avoid_catches_without_on_clauses
 
 import 'package:authentication_client/authentication_client.dart';
 import 'package:database_client/database_client.dart';
+import 'package:powersync_repository/powersync_repository.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:user_repository/src/models/models.dart';
 
@@ -26,12 +27,15 @@ class UserRepository extends UserBaseRepository {
       .startWith(User.anonymous)
       .asBroadcastStream();
 
-  /*   Stream<AuthState> authStateChanges()=>
-    Supabase.instance.client.auth.onAuthStateChange.asBroadcastStream(); */
+  Stream<AuthState> authStateChanges() =>
+      Supabase.instance.client.auth.onAuthStateChange.asBroadcastStream();
+
   /// Starts the Sign In with Google Flow.
   ///
   /// Throws a [LogInWithGoogleCanceled] if the flow is canceled by the user.
   /// Throws a [LogInWithGoogleFailure] if an exception occurs.
+  ///
+  ///
   Future<void> logInWithGoogle() async {
     try {
       await _authenticationClient.logInWithGoogle();
@@ -225,19 +229,22 @@ class UserRepository extends UserBaseRepository {
     String? username,
     String? avatarUrl,
     String? pushToken,
+    Map<String, dynamic>? data,
   }) => _databaseClient.updateUser(
     fullName: fullName,
     email: email,
     username: username,
     avatarUrl: avatarUrl,
     pushToken: pushToken,
+    data: data,
   );
-  /* 
-
-x
   @override
   Future<List<User>> getFollowers({String? userId}) =>
       _databaseClient.getFollowers(userId: userId);
+  /* 
+
+x
+  
 
  
  

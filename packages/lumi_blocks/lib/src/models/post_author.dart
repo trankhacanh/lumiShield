@@ -12,16 +12,16 @@ const _confirmedUsers = <User>[
     avatarUrl:
         'https://img.freepik.com/premium-photo/cartoon-character-with-blue-shirt-glasses_561641-2084.jpg?size=626&ext=jpg',
     email: 'emilzulufov@gmail.com',
-    username: 'emil.zulufov',
-    fullName: 'Emil Zulufov',
+    username: 'Thiên Thư',
+    fullName: 'Nguyễn Thiên Thư',
   ),
   User(
     id: 'a0ee0d08-cb0e-4ba6-9401-b47a2a66cdc1',
     avatarUrl:
         'https://img.freepik.com/free-photo/3d-rendering-zoom-call-avatar_23-2149556778.jpg?size=626&ext=jpg',
     email: 'emilzulufov.commercial@gmail.com',
-    username: 'emo.official',
-    fullName: 'Emo Official',
+    username: 'Hùng Dũng',
+    fullName: 'Nguyễn Hùng Dũng',
   ),
 ];
 

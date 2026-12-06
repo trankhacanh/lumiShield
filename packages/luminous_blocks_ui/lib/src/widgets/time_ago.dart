@@ -2,7 +2,6 @@
 
 import 'package:app_ui/app_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:luminous_blocks_ui/luminous_blocks_ui.dart';
 
 class TimeAgo extends StatelessWidget {
   const TimeAgo({required this.createdAt, this.short = false, super.key});
@@ -13,11 +12,9 @@ class TimeAgo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      short
-          ? BlockSettings().dateTimeDelegate.timeAgoShort(createdAt)
-          : BlockSettings().dateTimeDelegate.timeAgo(createdAt),
+      short ? createdAt.timeAgoShort(context) : createdAt.timeAgo(context),
       overflow: TextOverflow.visible,
       style: context.bodyMedium?.copyWith(color: AppColors.grey),
-    ); // Text
+    );
   }
 }

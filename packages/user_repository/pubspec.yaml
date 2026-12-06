@@ -11,6 +11,8 @@ dependencies:
     path: ../authentication_client/authentication_client
   database_client:
     path: ../database_client
+  lumi_blocks:
+    path: ../lumi_blocks
   powersync_repository:
     path: ../powersync_repository
   rxdart: ^0.28.0

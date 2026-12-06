@@ -38,11 +38,11 @@ class AppFlavor extends AppEnv {
       Flavor.production => EnvProd.supabaseAnonKey,
       Flavor.staging => EnvStaging.supabaseAnonKey,
     },
-   /*  Env.fcmServerKey => switch (flavor) {
+      Env.fcmServerKey => switch (flavor) {
       Flavor.development => EnvDev.fcmServerKey,
       Flavor.production => EnvProd.fcmServerKey,
-      Flavor.staging => EnvProd.fcmServerKey,
-    }, */
+      Flavor.staging => EnvStaging.fcmServerKey,
+    }, 
     Env.iOSClientId => switch (flavor) {
       Flavor.development => EnvDev.iOSClientId,
       Flavor.production => EnvProd.iOSClientId,
@@ -52,6 +52,16 @@ class AppFlavor extends AppEnv {
       Flavor.development => EnvDev.webClientId,
       Flavor.production => EnvProd.webClientId,
       Flavor.staging => EnvStaging.webClientId,
+    },
+    Env.geminiApiKey => switch (flavor) {
+      Flavor.development => EnvDev.geminiApiKey,
+      Flavor.production => EnvProd.geminiApiKey,
+      Flavor.staging => EnvStaging.geminiApiKey,
+    },
+    Env.visionApiKey => switch (flavor) {
+      Flavor.development => EnvDev.visionApiKey,
+      Flavor.production => EnvProd.visionApiKey,
+      Flavor.staging => EnvStaging.visionApiKey,
     },
   };
 }

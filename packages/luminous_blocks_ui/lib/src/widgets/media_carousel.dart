@@ -6,7 +6,7 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:inview_notifier_list/inview_notifier_list.dart';
 import 'package:luminous_blocks_ui/luminous_blocks_ui.dart';
-import 'package:luminous_blocks_ui/src/attachments/widgets/widgets.dart';
+//import 'package:luminous_blocks_ui/src/attachments/widgets/widgets.dart';
 import 'package:octo_image/octo_image.dart';
 import 'package:shared/shared.dart';
 

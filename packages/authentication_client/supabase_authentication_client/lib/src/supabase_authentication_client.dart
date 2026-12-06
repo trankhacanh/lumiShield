@@ -1,12 +1,9 @@
-// ignore_for_file: avoid_catches_without_on_clauses, lines_longer_than_80_chars, document_ignores, use_null_aware_elements
-
-import 'dart:convert';
+// ignore_for_file: document_ignores, use_null_aware_elements
 
 import 'package:authentication_client/authentication_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:powersync_repository/powersync_repository.dart';
-import 'package:shared/shared.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import 'package:token_storage/token_storage.dart';
 
@@ -73,87 +70,31 @@ class SupabaseAuthenticationClient implements AuthenticationClient {
   /// Throws a [LogInWithGoogleFailure] if an exception occurs.
   @override
   Future<void> logInWithGoogle() async {
-    logD('[SupabaseAuth] Bắt đầu logInWithGoogle');
-    // Lưu ý: Đảm bảo Web Client ID này đã có trên Supabase Dashboard -> Authentication -> Providers -> Google
-    // Client ID nên là Web Client ID, và cũng nên thêm nó vào "Authorized Client IDs".
-
-    // Đảm bảo lấy Token mới nhất bằng cách đăng xuất trước khi đăng nhập
-    try {
-      await _googleSignIn.signOut();
-    } catch (_) {}
-
     try {
       final googleUser = await _googleSignIn.signIn();
       if (googleUser == null) {
-        logD('[SupabaseAuth] logInWithGoogle đã bị hủy bởi người dùng');
         throw const LogInWithGoogleCanceled(
           'Sign in with Google canceled. No user found!',
         );
       }
-      logD(
-        '[SupabaseAuth] Đã đăng nhập Google thành công: ${googleUser.email}',
-      );
-
       final googleAuth = await googleUser.authentication;
       final accessToken = googleAuth.accessToken;
       final idToken = googleAuth.idToken;
-
-      logD(
-        '[SupabaseAuth] Access Token: len=${accessToken?.length}, prefix=${accessToken?.substring(0, accessToken.length > 10 ? 10 : accessToken.length)}...',
-      );
-      logD(
-        '[SupabaseAuth] ID Token: len=${idToken?.length}, prefix=${idToken?.substring(0, idToken.length > 10 ? 10 : idToken.length)}...',
-      );
-
-      if (idToken != null) {
-        try {
-          final parts = idToken.split('.');
-          if (parts.length == 3) {
-            final payloadPart = parts[1];
-            final normalized = base64.normalize(payloadPart);
-            final payloadString = utf8.decode(base64.decode(normalized));
-            final payload = json.decode(payloadString) as Map<String, dynamic>;
-            logD('[SupabaseAuth] ID Token Claims: iss=${payload['iss']}, aud=${payload['aud']}, email=${payload['email']}, nonce=${payload['nonce']}');
-          }
-        } catch (e) {
-          logE('[SupabaseAuth] Lỗi giải mã JWT: $e');
-        }
-      }
-
       if (accessToken == null) {
-        logE('[SupabaseAuth] accessToken bị null');
         throw const LogInWithGoogleFailure('No Access Token found.');
       }
       if (idToken == null) {
-        logE('[SupabaseAuth] idToken bị null');
         throw const LogInWithGoogleFailure('No ID Token found.');
       }
 
-      logD('[SupabaseAuth] Đang gọi signInWithIdToken...');
-      try {
-        await _powerSyncRepository.supabase.auth.signInWithIdToken(
-          provider: OAuthProvider.google,
-          idToken: idToken,
-          accessToken: accessToken,
-        );
-        logD('[SupabaseAuth] signInWithIdToken thành công!');
-      } on supabase.AuthException catch (e) {
-        logE(
-          '[SupabaseAuth] Lỗi AuthException từ Supabase: message=${e.message}, status=${e.statusCode}',
-        );
-        rethrow;
-      } catch (e) {
-        logE('[SupabaseAuth] Lỗi không xác định khi signInWithIdToken: $e');
-        rethrow;
-      }
+      await _powerSyncRepository.supabase.auth.signInWithIdToken(
+        provider: OAuthProvider.google,
+        idToken: idToken,
+        accessToken: accessToken,
+      );
     } on LogInWithGoogleCanceled {
       rethrow;
     } catch (error, stackTrace) {
-      logE(
-        '[SupabaseAuth] logInWithGoogle thất bại',
-        error: error,
-        stackTrace: stackTrace,
-      );
       Error.throwWithStackTrace(LogInWithGoogleFailure(error), stackTrace);
     }
   }
@@ -169,7 +110,7 @@ class SupabaseAuthenticationClient implements AuthenticationClient {
         OAuthProvider.github,
         redirectTo: kIsWeb
             ? null
-            : 'com.khacanh.flutter_luminous_clone://login-callback',
+            : 'io.supabase.flutterquickstart://login-callback/',
       );
     } on LogInWithGithubCanceled {
       rethrow;
@@ -202,7 +143,7 @@ class SupabaseAuthenticationClient implements AuthenticationClient {
         data: data,
         emailRedirectTo: kIsWeb
             ? null
-            : 'com.khacanh.flutter_luminous_clone://login-callback',
+            : 'io._powerSyncRepository.supabase.flutterquickstart://login-callback/',
       );
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(SignUpWithPasswordFailure(error), stackTrace);

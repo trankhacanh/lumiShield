@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:lumi_blocks/lumi_blocks.dart';
 import 'package:luminous_blocks_ui/luminous_blocks_ui.dart';
 import 'package:shared/shared.dart';
+import 'package:user_repository/user_repository.dart';
 
 typedef AvatarBuilder =
     Widget Function(
@@ -46,6 +47,7 @@ class PostLarge extends StatefulWidget {
     required this.onUserTap,
     required this.withInViewNotifier,
     required this.postOptionsSettings,
+    this.likersInFollowings,
     this.postAuthorAvatarBuilder,
     this.videoPlayerBuilder,
     this.postIndex,
@@ -67,6 +69,7 @@ class PostLarge extends StatefulWidget {
   final OnPostShareTap onPostShareTap;
   final ValueSetter<String> onUserTap;
   final PostOptionsSettings postOptionsSettings;
+  final List<User>? likersInFollowings;
   final AvatarBuilder? postAuthorAvatarBuilder;
   final VideoPlayerBuilder? videoPlayerBuilder;
   final int? postIndex;
@@ -155,7 +158,7 @@ class _PostLargeState extends State<PostLarge> {
           onCommentsTap: widget.onCommentsTap,
           onPostShareTap: widget.onPostShareTap,
           likesCountBuilder: widget.likesCountBuilder,
-          //  likersInFollowings: widget.likersInFollowings,
+          likersInFollowings: widget.likersInFollowings,
         ),
       ],
     );

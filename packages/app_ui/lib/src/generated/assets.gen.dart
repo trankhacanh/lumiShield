@@ -97,7 +97,11 @@ class $AssetsImagesGen {
 
   /// File path: assets/images/instagram_text_logo.svg
   SvgGenImage get instagramTextLogo =>
-      const SvgGenImage('assets/images/lumishield_text_logo.png');
+      const SvgGenImage('assets/images/instagram_text_logo.svg');
+
+  /// File path: assets/images/instagram_text_logo.svg
+  SvgGenImage get lumiTextLogo =>
+      const SvgGenImage('assets/images/lumishield_text_logo.svg');
 
   /// File path: assets/images/placeholder.png
   AssetGenImage get placeholder =>
@@ -113,6 +117,7 @@ class $AssetsImagesGen {
     chatBackgroundDarkMask,
     chatBackgroundLightOverlay,
     instagramTextLogo,
+    lumiTextLogo,
     placeholder,
     profilePhoto,
   ];

@@ -39,6 +39,7 @@ pubspec.lock
 lib/src/env.dev.g.dart
 lib/src/env.prod.g.dart
 lib/src/env.staging.g.dart
+lib/src/env.stg.g.dart
 
 # Web related
 lib/generated_plugin_registrant.dart

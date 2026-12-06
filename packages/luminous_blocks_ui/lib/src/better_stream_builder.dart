@@ -1,3 +1,5 @@
+// ignore_for_file: document_ignores, discarded_futures
+
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -73,11 +75,11 @@ class _BetterStreamBuilderState<T extends Object>
   }
 
   @override
-  Future<void> didUpdateWidget(
+  void didUpdateWidget(
     covariant BetterStreamBuilder<T> oldWidget,
-  ) async {
+  ) {
     if (oldWidget.stream != widget.stream) {
-      await _subscription?.cancel();
+      _subscription?.cancel();
       _subscription = widget.stream?.listen(
         _onEvent,
         onError: _onError,
@@ -87,8 +89,8 @@ class _BetterStreamBuilderState<T extends Object>
   }
 
   @override
-  Future<void> dispose() async {
-    await _subscription?.cancel();
+  void dispose() {
+    _subscription?.cancel();
     super.dispose();
   }
 

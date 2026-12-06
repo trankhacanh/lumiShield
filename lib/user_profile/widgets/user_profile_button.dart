@@ -29,7 +29,12 @@ class UserProfileButton extends StatelessWidget {
           light: AppColors.brightGrey,
           dark: AppColors.emphasizeDarkGrey,
         );
-    final effectiveTextStyle = textStyle ?? context.labelLarge;
+    final effectiveTextStyle =
+        textStyle ??
+        context.labelLarge?.copyWith(
+          fontWeight: FontWeight.w500,
+          fontSize: 13,
+        );
     final effectivePadding =
         padding ??
         const EdgeInsets.symmetric(
@@ -42,7 +47,7 @@ class UserProfileButton extends StatelessWidget {
       child: Tappable(
         onTap: onTap,
         fadeStrength: fadeStrength,
-        borderRadius: 6,
+        borderRadius: 10,
         color: effectiveColor,
         child: Padding(
           padding: effectivePadding,

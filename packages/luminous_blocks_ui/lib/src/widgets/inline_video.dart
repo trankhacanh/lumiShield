@@ -6,7 +6,7 @@ import 'package:app_ui/app_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:luminous_blocks_ui/luminous_blocks_ui.dart';
 import 'package:shared/shared.dart';
-import 'package:video_player/video_player.dart';
+
 
 class InlineVideo extends StatefulWidget {
   const InlineVideo({required this.videoSettings, super.key});

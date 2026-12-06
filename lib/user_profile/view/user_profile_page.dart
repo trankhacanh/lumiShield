@@ -1,14 +1,18 @@
-// ignore_for_file: use_build_context_synchronously, avoid_types_on_closure_parameters, unnecessary_string_interpolations
+// ignore_for_file: unnecessary_underscores, use_build_context_synchronously, avoid_types_on_closure_parameters, lines_longer_than_80_chars
 
 import 'package:app_ui/app_ui.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_luminous_clone/app/app.dart';
+import 'package:flutter_luminous_clone/feed/post/widgets/widgets.dart';
 import 'package:flutter_luminous_clone/l10n/l10n.dart';
-import 'package:flutter_luminous_clone/selector/locale/locale_selector.dart';
-import 'package:flutter_luminous_clone/selector/theme/view/theme_selector.dart';
+import 'package:flutter_luminous_clone/selector/selector.dart';
+import 'package:flutter_luminous_clone/stories/stories.dart';
 import 'package:flutter_luminous_clone/user_profile/user_profile.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lumi_blocks/lumi_blocks.dart';
+import 'package:luminous_blocks_ui/luminous_blocks_ui.dart';
 import 'package:posts_repository/posts_repository.dart';
 import 'package:shared/shared.dart';
 import 'package:sliver_tools/sliver_tools.dart';
@@ -17,61 +21,82 @@ import 'package:user_repository/user_repository.dart';
 class UserProfilePage extends StatelessWidget {
   const UserProfilePage({
     required this.userId,
+    this.props = const UserProfileProps.build(),
     super.key,
   });
 
   final String userId;
+  final UserProfileProps props;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) =>
-          UserProfileBloc(
-              userId: userId,
-              userRepository: context.read<UserRepository>(),
-              postsRepository: context.read<PostsRepository>(),
-            )
-            ..add(const UserProfileSubscriptionRequested())
-            ..add(const UserProfilePostsCountSubscriptionRequested())
-            ..add(const UserProfileFollowingsCountSubscriptionRequested())
-            ..add(const UserProfileFollowersCountSubscriptionRequested()),
-      child: UserProfileView(userId: userId),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) =>
+              UserProfileBloc(
+                  userId: userId,
+                  postsRepository: context.read<PostsRepository>(),
+                  userRepository: context.read<UserRepository>(),
+                )
+                ..add(const UserProfileSubscriptionRequested())
+                ..add(const UserProfilePostsCountSubscriptionRequested())
+                ..add(const UserProfileFollowingsCountSubscriptionRequested())
+                ..add(const UserProfileFollowersCountSubscriptionRequested()),
+        ),
+      ],
+      child: UserProfileView(userId: userId, props: props),
     );
   }
 }
 
 class UserProfileView extends StatefulWidget {
-  const UserProfileView({required this.userId, super.key});
+  const UserProfileView({
+    required this.props,
+    required this.userId,
+    super.key,
+  });
 
   final String userId;
+  final UserProfileProps props;
 
   @override
   State<UserProfileView> createState() => _UserProfileViewState();
 }
 
-class _UserProfileViewState extends State<UserProfileView> {
-  late ScrollController _nestedScrollController;
+class _UserProfileViewState extends State<UserProfileView>
+    with SingleTickerProviderStateMixin {
+  late ScrollController _controller;
+
+  UserProfileProps get props => widget.props;
 
   @override
   void initState() {
     super.initState();
-    _nestedScrollController = ScrollController();
-  }
-
-  @override
-  void dispose() {
-    _nestedScrollController.dispose();
-    super.dispose();
+    _controller = ScrollController();
   }
 
   @override
   Widget build(BuildContext context) {
+    final promoAction =
+        props.promoBlockAction as NavigateToSponsoredPostAuthorProfileAction?;
     final user = context.select((UserProfileBloc bloc) => bloc.state.user);
+
     return AppScaffold(
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: !props.isSponsored
+          ? null
+          : PromoFloatingAction(
+              url: promoAction!.promoUrl,
+              promoImageUrl: promoAction.promoPreviewImageUrl,
+              title: context.l10n.learnMoreAboutUserPromoText,
+              subtitle: context.l10n.visitUserPromoWebsiteText,
+            ),
       body: DefaultTabController(
         length: 2,
         child: NestedScrollView(
-          controller: _nestedScrollController,
+          floatHeaderSlivers: true,
+          controller: _controller,
           headerSliverBuilder: (context, innerBoxIsScrolled) {
             return [
               SliverOverlapAbsorber(
@@ -80,13 +105,18 @@ class _UserProfileViewState extends State<UserProfileView> {
                 ),
                 sliver: MultiSliver(
                   children: [
-                    const UserProfileAppBar(),
-                    if (!user.isAnonymous) ...[
-                      UserProfileHeader(userId: widget.userId),
+                    UserProfileAppBar(
+                      sponsoredPost: props.sponsoredPost,
+                    ),
+                    if (!user.isAnonymous || props.sponsoredPost != null) ...[
+                      UserProfileHeader(
+                        userId: widget.userId,
+                        sponsoredPost: props.sponsoredPost,
+                      ),
                       SliverPersistentHeader(
                         pinned: !ModalRoute.of(context)!.isFirst,
-                        delegate: const _UserProfileTabBarDelegate(
-                          TabBar(
+                        delegate: _SliverAppBarDelegate(
+                          const TabBar(
                             indicatorSize: TabBarIndicatorSize.tab,
                             padding: EdgeInsets.zero,
                             labelPadding: EdgeInsets.zero,
@@ -110,10 +140,10 @@ class _UserProfileViewState extends State<UserProfileView> {
               ),
             ];
           },
-          body: const TabBarView(
+          body: TabBarView(
             children: [
-              UserPostsPage(),
-              UserProfileMentionedPostsPage(),
+              PostsPage(sponsoredPost: props.sponsoredPost),
+              const UserProfileMentionedPostsPage(),
             ],
           ),
         ),
@@ -122,33 +152,8 @@ class _UserProfileViewState extends State<UserProfileView> {
   }
 }
 
-class UserPostsPage extends StatelessWidget {
-  const UserPostsPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Placeholder();
-  }
-}
-
-class UserProfileMentionedPostsPage extends StatelessWidget {
-  const UserProfileMentionedPostsPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomScrollView(
-      slivers: [
-        SliverOverlapInjector(
-          handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
-        ),
-        //const EmptyPosts(icon: Icons.person_pin_outlined),
-      ],
-    );
-  }
-}
-
-class _UserProfileTabBarDelegate extends SliverPersistentHeaderDelegate {
-  const _UserProfileTabBarDelegate(this.tabBar);
+class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
+  _SliverAppBarDelegate(this.tabBar);
 
   final TabBar tabBar;
 
@@ -171,20 +176,110 @@ class _UserProfileTabBarDelegate extends SliverPersistentHeaderDelegate {
   }
 
   @override
-  bool shouldRebuild(_UserProfileTabBarDelegate oldDelegate) {
+  bool shouldRebuild(_SliverAppBarDelegate oldDelegate) {
     return tabBar != oldDelegate.tabBar;
   }
 }
 
-class UserProfileAppBar extends StatelessWidget {
-  const UserProfileAppBar({super.key});
+class PostsPage extends StatefulWidget {
+  const PostsPage({this.sponsoredPost, super.key});
+
+  final PostSponsoredBlock? sponsoredPost;
+
+  @override
+  State<PostsPage> createState() => _PostsPageState();
+}
+
+class _PostsPageState extends State<PostsPage>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   Widget build(BuildContext context) {
-    final isOwner = context.select(
-      (UserProfileBloc bloc) => bloc.state.isOwner,
+    final bloc = context.read<UserProfileBloc>();
+
+    super.build(context);
+    return CustomScrollView(
+      cacheExtent: 2760,
+      slivers: [
+        SliverOverlapInjector(
+          handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+        ),
+        BetterStreamBuilder<List<PostBlock>>(
+          initialData: const <PostBlock>[],
+          stream: bloc.userPosts(),
+          comparator: const ListEquality<PostBlock>().equals,
+          builder: (context, blocks) {
+            if (blocks.isEmpty && widget.sponsoredPost == null) {
+              return const EmptyPosts();
+            }
+            return SliverGrid.builder(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                mainAxisExtent: 120,
+                mainAxisSpacing: 2,
+                crossAxisSpacing: 2,
+              ),
+              itemCount: widget.sponsoredPost != null ? 1 : blocks.length,
+              itemBuilder: (context, index) {
+                final block = widget.sponsoredPost ?? blocks[index];
+                final multiMedia = block.media.length > 1;
+
+                return PostPopup(
+                  block: block,
+                  index: index,
+                  builder: (_) => PostSmall(
+                    key: ValueKey(block.id),
+                    pinned: false,
+                    isReel: block.isReel,
+                    multiMedia: multiMedia,
+                    mediaUrl: block.firstMediaUrl!,
+                    imageThumbnailBuilder: (_, url) => ImageAttachmentThumbnail(
+                      image: Attachment(imageUrl: url),
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        ),
+      ],
     );
-    final user = context.select((UserProfileBloc bloc) => bloc.state.user);
+  }
+}
+
+class UserProfileMentionedPostsPage extends StatelessWidget {
+  const UserProfileMentionedPostsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomScrollView(
+      slivers: [
+        SliverOverlapInjector(
+          handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+        ),
+        const EmptyPosts(icon: Icons.person_pin_outlined),
+      ],
+    );
+  }
+}
+
+class UserProfileAppBar extends StatelessWidget {
+  const UserProfileAppBar({this.sponsoredPost, super.key});
+
+  final PostSponsoredBlock? sponsoredPost;
+
+  @override
+  Widget build(BuildContext context) {
+    final isOwner = context.select((UserProfileBloc bloc) => bloc.isOwner);
+    final user$ = context.select((UserProfileBloc b) => b.state.user);
+    final user = sponsoredPost == null
+        ? user$
+        : user$.isAnonymous
+        ? sponsoredPost!.author.toUser
+        : user$;
 
     return SliverPadding(
       padding: const EdgeInsets.only(right: AppSpacing.md),
@@ -197,7 +292,7 @@ class UserProfileAppBar extends StatelessWidget {
             Flexible(
               flex: 12,
               child: Text(
-                '${user.displayUsername}',
+                '${user.displayUsername} ',
                 style: context.titleLarge?.copyWith(
                   fontWeight: AppFontWeight.bold,
                 ),
@@ -304,6 +399,10 @@ class UserProfileAddMediaButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final user = context.select((AppBloc bloc) => bloc.state.user);
+    final enableStory = context.select(
+      (CreateStoriesBloc bloc) => bloc.state.isAvailable,
+    );
 
     return Tappable(
       onTap: () => context
@@ -314,18 +413,37 @@ class UserProfileAddMediaButton extends StatelessWidget {
               reelLabel: l10n.reelText,
               postLabel: l10n.postText,
               storyLabel: l10n.storyText,
-              enableStory: true,
+              enableStory: enableStory,
               goTo: (route, {extra}) => context.pushNamed(route, extra: extra),
-              onCreateReelTap: () => PickImage().pickVideo(
-                context,
-                onMediaPicked: (context, details) => context.pushNamed(
-                  'publish_post',
-                  extra: CreatePostProps(
-                    details: details,
-                    isReel: true,
-                  ), 
-                ),
-              ),
+              onStoryCreated: (path) {
+                context.read<CreateStoriesBloc>().add(
+                  CreateStoriesStoryCreateRequested(
+                    author: user,
+                    contentType: StoryContentType.image,
+                    filePath: path,
+                    onError: (_, __) {
+                      toggleLoadingIndeterminate(enable: false);
+                      openSnackbar(
+                        SnackbarMessage.error(
+                          title: l10n.somethingWentWrongText,
+                          description: l10n.failedToCreateStoryText,
+                        ),
+                      );
+                    },
+                    onLoading: toggleLoadingIndeterminate,
+                    onStoryCreated: () {
+                      toggleLoadingIndeterminate(enable: false);
+                      openSnackbar(
+                        SnackbarMessage.success(
+                          title: l10n.successfullyCreatedStoryText,
+                        ),
+                        clearIfQueue: true,
+                      );
+                    },
+                  ),
+                );
+                context.pop();
+              },
             ),
           )
           .then((option) {

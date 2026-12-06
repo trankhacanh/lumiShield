@@ -5,6 +5,7 @@ import 'package:lumi_blocks/lumi_blocks.dart';
 import 'package:luminous_blocks_ui/luminous_blocks_ui.dart';
 
 import 'package:shared/shared.dart';
+import 'package:user_repository/user_repository.dart';
 
 class PostSponsored extends StatelessWidget {
   const PostSponsored({
@@ -23,6 +24,7 @@ class PostSponsored extends StatelessWidget {
     required this.onUserTap,
     required this.withInViewNotifier,
     required this.postOptionsSettings,
+    this.likersInFollowings,
     this.postAuthorAvatarBuilder,
     this.videoPlayerBuilder,
     this.postIndex,
@@ -42,6 +44,7 @@ class PostSponsored extends StatelessWidget {
   final ValueSetter<BlockAction?> onPressed;
   final ValueSetter<String> onUserTap;
   final PostOptionsSettings postOptionsSettings;
+  final List<User>? likersInFollowings;
   final AvatarBuilder? postAuthorAvatarBuilder;
   final VideoPlayerBuilder? videoPlayerBuilder;
   final int? postIndex;
@@ -63,6 +66,7 @@ class PostSponsored extends StatelessWidget {
       onCommentsTap: onCommentsTap,
       onPostShareTap: onPostShareTap,
       postOptionsSettings: postOptionsSettings,
+      likersInFollowings: likersInFollowings,
       postAuthorAvatarBuilder: postAuthorAvatarBuilder,
       videoPlayerBuilder: videoPlayerBuilder,
       postIndex: postIndex,
